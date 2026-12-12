@@ -56,9 +56,13 @@ function wvn_seo_current() {
         );
     }
     if (is_page('contact-us')) {
+        $contact_id = get_queried_object_id();
+        $saved_title = $contact_id ? get_post_meta($contact_id, '_yoast_wpseo_title', true) : '';
+        $saved_description = $contact_id ? get_post_meta($contact_id, '_yoast_wpseo_metadesc', true) : '';
+
         return array(
-            'title'       => 'Book a Destination Wedding Planner in Udaipur | Contact',
-            'description' => 'Talk to Nikhil Salvi about your destination wedding in Udaipur. Share your date, guest count and venue ideas — we will reply with a clear next step.',
+            'title'       => $saved_title ?: get_the_title($contact_id) . ' | ' . $brand,
+            'description' => $saved_description ?: get_bloginfo('description'),
             'image'       => $img,
             'type'        => 'website',
         );
@@ -254,6 +258,37 @@ function wvn_seo_language_attributes($output) {
 }
 add_filter('language_attributes', 'wvn_seo_language_attributes');
 
+/**
+ * Permanent legacy URL redirect. Keeps the retired SEO landing URL out of circulation
+ * even if the Redirection plugin rule is unavailable or bypassed.
+ */
+function wvn_redirect_legacy_wedding_planner_url() {
+    if (is_admin() || is_preview()) {
+        return;
+    }
+
+    $request_path = isset($GLOBALS['wp']->request) ? trim($GLOBALS['wp']->request, '/') : '';
+    if ($request_path !== 'wedding-planner-udaipur') {
+        return;
+    }
+
+    wp_safe_redirect(home_url('/'), 301, 'Wedding Vows by Nikhil');
+    exit;
+}
+add_action('template_redirect', 'wvn_redirect_legacy_wedding_planner_url', 1);
+
+/**
+ * Exclude the retired legacy landing page from Yoast's XML sitemap.
+ */
+function wvn_exclude_legacy_wedding_planner_from_sitemap($post_ids) {
+    $legacy_page = get_page_by_path('wedding-planner-udaipur', OBJECT, 'page');
+    if ($legacy_page && $legacy_page->post_status === 'publish') {
+        $post_ids[] = (int) $legacy_page->ID;
+    }
+    return array_values(array_unique($post_ids));
+}
+add_filter('wpseo_exclude_from_sitemap_by_post_ids', 'wvn_exclude_legacy_wedding_planner_from_sitemap');
+
 function wvn_seo_head() {
     $seo = apply_filters('wvn_seo_current', wvn_seo_current());
     $url = wp_get_canonical_url() ?: home_url(add_query_arg(array(), $GLOBALS['wp']->request));
@@ -280,9 +315,12 @@ function wvn_seo_head() {
         echo '<meta name="twitter:image" content="' . $image . '">' . "\n";
     }
 
-    echo '<meta property="og:type" content="' . $type . '">' . "\n";
-    echo '<meta property="og:locale" content="en_IN">' . "\n";
-    echo '<meta property="og:site_name" content="' . esc_attr($profile['name']) . '">' . "\n";
+    // Yoast owns Open Graph and Twitter tags when active. Only emit theme fallbacks without Yoast.
+    if (!defined('WPSEO_VERSION')) {
+        echo '<meta property="og:type" content="' . $type . '">' . "\n";
+        echo '<meta property="og:locale" content="en_IN">' . "\n";
+        echo '<meta property="og:site_name" content="' . esc_attr($profile['name']) . '">' . "\n";
+    }
     
     // GEO Targeting Meta Tags
     echo '<meta name="geo.region" content="IN-RJ">' . "\n";
