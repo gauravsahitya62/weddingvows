@@ -4,26 +4,7 @@
  * Keeps the existing homepage design and markup unchanged.
  */
 
-function wvn_homepage_seo_title($value) {
-    if (is_front_page()) {
-        return 'Destination Wedding Planner in Udaipur | Wedding & Event Planner';
-    }
-    return $value;
-}
-add_filter('pre_get_document_title', 'wvn_homepage_seo_title', 40);
-add_filter('wpseo_title', 'wvn_homepage_seo_title', 40);
-add_filter('wpseo_opengraph_title', 'wvn_homepage_seo_title', 40);
-add_filter('wpseo_twitter_title', 'wvn_homepage_seo_title', 40);
-
-function wvn_homepage_seo_description($value) {
-    if (is_front_page()) {
-        return 'Destination wedding planner in Udaipur for palace, lakeside and luxury weddings. Wedding Vows by Nikhil handles venues, décor, hospitality and planning.';
-    }
-    return $value;
-}
-add_filter('wpseo_metadesc', 'wvn_homepage_seo_description', 40);
-add_filter('wpseo_opengraph_desc', 'wvn_homepage_seo_description', 40);
-add_filter('wpseo_twitter_description', 'wvn_homepage_seo_description', 40);
+// Homepage title and description are managed by Yoast page metadata.
 
 function wvn_homepage_seo_schema() {
     if (!is_front_page()) {

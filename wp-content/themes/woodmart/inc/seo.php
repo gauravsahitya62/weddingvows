@@ -36,9 +36,13 @@ function wvn_seo_current() {
     $img   = wvn_hero_image();
 
     if (is_front_page()) {
+        $home_id = (int) get_option('page_on_front');
+        $saved_title = $home_id ? get_post_meta($home_id, '_yoast_wpseo_title', true) : '';
+        $saved_description = $home_id ? get_post_meta($home_id, '_yoast_wpseo_metadesc', true) : '';
+
         return array(
-            'title'       => 'Destination Wedding Planner in Udaipur | Wedding & Event Planner',
-            'description' => 'Plan a destination wedding in Udaipur with Wedding Vows by Nikhil. Palace, lakeside and luxury celebrations with venue sourcing, décor, hospitality and planning.',
+            'title'       => $saved_title ?: get_bloginfo('name'),
+            'description' => $saved_description ?: get_bloginfo('description'),
             'image'       => $img,
             'type'        => 'website',
         );
